@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESTRUCTURAS ALTERNATIVAS - Paloma Collado Mora</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES DE DISEÑO Y PALETA DE COLORES (Minimalista y Académica)
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-header: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      --bg-code: #1e2430;
+      --bg-code-header: #161b24;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --text-light: #f8fafc;
+      --accent-primary: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --border-subtle: #e2e8f0;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    /* ==========================================================================
+       RESET Y ESTILOS BASE (Prevención estricta de desbordamiento horizontal)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      overflow-x: hidden;
+      width: 100%;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       BARRA SUPERIOR FIJA DE PROGRESO DE CONSULTA
+       ========================================================================== */
+    .progress-sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.55rem 1.25rem;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+    }
+
+    .progress-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .progress-info {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .progress-info span {
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background-color: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      max-width: 420px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .btn-reset-progress {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-reset-progress:hover {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       CABECERA PRINCIPAL
+       ========================================================================== */
+    .hero-header {
+      background: var(--bg-header);
+      color: var(--text-light);
+      padding: 3rem 1.5rem 2.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-header::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      right: -10%;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background-color: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #bfdbfe;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+      color: #ffffff;
+    }
+
+    .student-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 1rem;
+      color: #e2e8f0;
+    }
+
+    .student-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .student-meta-label {
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .student-meta-value {
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       CONTROLES DE BÚSQUEDA Y ACCIONES GLOBALES
+       ========================================================================== */
+    .controls-wrapper {
+      max-width: 1240px;
+      margin: 1.5rem auto 0;
+      padding: 0 1.25rem;
+    }
+
+    .controls-bar {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      pointer-events: none;
+      font-size: 0.95rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.68rem 2.4rem 0.68rem 2.4rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background-color: #f8fafc;
+      transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 0.65rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #e2e8f0;
+      border: none;
+      color: #475569;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .global-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1rem;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 42px;
+    }
+
+    .btn-action:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-primary);
+    }
+
+    /* ==========================================================================
+       LAYOUT PRINCIPAL: ÍNDICE LATERAL + LISTA DE EJERCICIOS
+       ========================================================================== */
+    .main-layout {
+      max-width: 1240px;
+      margin: 1.5rem auto 4rem;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    /* Índice lateral en escritorio */
+    .sidebar-nav {
+      position: sticky;
+      top: 3.6rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 0.95rem 1.1rem;
+      background-color: #f8fafc;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .mobile-menu-toggle {
+      display: none;
+      width: 100%;
+      padding: 0.9rem 1.1rem;
+      background-color: var(--bg-card);
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .nav-list {
+      list-style: none;
+      max-height: calc(100vh - 9rem);
+      overflow-y: auto;
+      padding: 0.5rem;
+    }
+
+    .nav-item {
+      margin-bottom: 0.2rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.52rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: all 0.18s ease;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-link:hover {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .nav-link.active {
+      background-color: var(--accent-soft);
+      color: var(--accent-primary);
+      font-weight: 700;
+      border-left-color: var(--accent-primary);
+    }
+
+    .nav-link-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #cbd5e1;
+      flex-shrink: 0;
+      transition: background-color 0.25s;
+    }
+
+    .nav-link.consulted .nav-status-dot {
+      background-color: var(--success);
+    }
+
+    /* ==========================================================================
+       TARJETAS DE EJERCICIOS
+       ========================================================================== */
+    .exercises-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      min-width: 0;
+    }
+
+    .no-results {
+      background-color: var(--bg-card);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .exercise-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+      scroll-margin-top: 4.5rem;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .exercise-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .exercise-card.selected {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16), var(--shadow-md);
+    }
+
+    .card-header {
+      padding: 1.15rem 1.4rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background-color: #fafbfc;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .exercise-badge {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.28rem 0.7rem;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .exercise-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .consulted-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background-color: #f1f5f9;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .exercise-card.consulted .consulted-tag {
+      background-color: var(--success-bg);
+      color: var(--success);
+    }
+
+    .card-body {
+      padding: 1.35rem 1.4rem;
+    }
+
+    .statement-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .statement-text {
+      font-size: 0.98rem;
+      color: #334155;
+      white-space: pre-line;
+      margin-bottom: 1.2rem;
+    }
+
+    /* Tabla dentro del enunciado 20 */
+    .statement-table-wrap {
+      overflow-x: auto;
+      margin: 0.85rem 0 1rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .statement-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .statement-table th,
+    .statement-table td {
+      padding: 0.6rem 0.9rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .statement-table th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .statement-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Barra de controles de cada bloque de código */
+    .code-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .btn-toggle-code {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.95rem;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-border);
+      background-color: var(--accent-soft);
+      color: var(--accent-primary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 40px;
+    }
+
+    .btn-toggle-code:hover {
+      background-color: #dbeafe;
+    }
+
+    .btn-copy-code {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.95rem;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 40px;
+    }
+
+    .btn-copy-code:hover {
+      background-color: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn-copy-code.copied {
+      background-color: var(--success-bg);
+      border-color: #a7f3d0;
+      color: var(--success);
+    }
+
+    /* Bloque de código Python */
+    .code-wrapper {
+      background-color: var(--bg-code);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid #2d3748;
+      transition: all 0.25s ease;
+    }
+
+    .code-wrapper.collapsed {
+      display: none;
+    }
+
+    .code-topbar {
+      background-color: var(--bg-code-header);
+      padding: 0.45rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .code-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .code-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #475569;
+    }
+
+    .code-dot:nth-child(1) { background-color: #ef4444; }
+    .code-dot:nth-child(2) { background-color: #f59e0b; }
+    .code-dot:nth-child(3) { background-color: #10b981; }
+
+    .code-lang-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    pre.code-block {
+      margin: 0;
+      padding: 1.1rem 1.2rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      tab-size: 4;
+    }
+
+    /* Colores de sintaxis Python */
+    .py-kw { color: #c792ea; font-weight: 600; }
+    .py-fn { color: #82aaff; }
+    .py-str { color: #c3e88d; }
+    .py-num { color: #f78c6c; }
+    .py-com { color: #7f8c98; font-style: italic; }
+    .py-op { color: #89ddff; }
+
+    /* ==========================================================================
+       BOTÓN FLOTANTE VOLVER ARRIBA
+       ========================================================================== */
+    .btn-back-top {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: var(--accent-primary);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(12px);
+      transition: all 0.25s ease;
+      z-index: 950;
+    }
+
+    .btn-back-top.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .btn-back-top:hover {
+      background-color: var(--accent-hover);
+    }
+
+    /* ==========================================================================
+       PIE DE PÁGINA
+       ========================================================================== */
+    .page-footer {
+      text-align: center;
+      padding: 2rem 1.25rem;
+      color: #64748b;
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border-subtle);
+      background-color: #ffffff;
+    }
+
+    /* ==========================================================================
+       ADAPTACIÓN RESPONSIVE PARA MÓVILES Y TABLETS (Safari iOS & Chrome Android)
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+        gap: 1.1rem;
+        padding: 0 0.75rem;
+      }
+
+      .controls-wrapper {
+        padding: 0 0.75rem;
+      }
+
+      .sidebar-nav {
+        position: static;
+      }
+
+      .sidebar-header {
+        display: none;
+      }
+
+      .mobile-menu-toggle {
+        display: flex;
+      }
+
+      .nav-list {
+        display: none;
+        max-height: 320px;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .nav-list.open {
+        display: block;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .progress-sticky-bar {
+        padding: 0.5rem 0.75rem;
+      }
+
+      .progress-inner {
+        gap: 0.6rem;
+      }
+
+      .progress-info {
+        font-size: 0.78rem;
+      }
+
+      .btn-reset-progress {
+        font-size: 0.72rem;
+        padding: 0.25rem 0.5rem;
+      }
+
+      .hero-header {
+        padding: 2rem 1rem 1.85rem;
+      }
+
+      .student-meta {
+        flex-direction: column;
+        gap: 0.45rem;
+        font-size: 0.92rem;
+      }
+
+      .controls-bar {
+        padding: 0.85rem;
+      }
+
+      .global-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .btn-action {
+        width: 100%;
+        font-size: 0.82rem;
+        padding: 0.6rem 0.65rem;
+      }
+
+      .card-header {
+        padding: 0.95rem 1rem;
+      }
+
+      .card-body {
+        padding: 1rem;
+      }
+
+      .exercise-title {
+        font-size: 1rem;
+      }
+
+      .statement-text {
+        font-size: 0.95rem;
+      }
+
+      .code-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .btn-toggle-code,
+      .btn-copy-code {
+        width: 100%;
+        justify-content: center;
+        font-size: 0.82rem;
+        padding: 0.6rem 0.5rem;
+      }
+
+      pre.code-block {
+        font-size: 0.84rem;
+        padding: 0.95rem 0.9rem;
+      }
+
+      .btn-back-top {
+        bottom: 1rem;
+        right: 1rem;
+        width: 44px;
+        height: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra superior de progreso de ejercicios consultados -->
+  <div class="progress-sticky-bar" role="region" aria-label="Progreso de estudio">
+    <div class="progress-inner">
+      <div class="progress-info">
+        Progreso: <span id="consultedCount">0</span> / 20 consultados (<span id="consultedPercent">0%</span>)
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <button type="button" class="btn-reset-progress" id="btnResetProgress" title="Reiniciar progreso de estudio">
+        Reiniciar
+      </button>
+    </div>
+  </div>
+
+  <!-- Cabecera académica -->
+  <header class="hero-header" id="top">
+    <div class="hero-container">
+      <span class="hero-badge">Programación en Python · Práctica Guiada</span>
+      <h1 class="hero-title">ESTRUCTURAS ALTERNATIVAS</h1>
+      <div class="student-meta">
+        <div class="student-meta-item">
+          <span class="student-meta-label">Nombre:</span>
+          <span class="student-meta-value">Paloma Collado Mora</span>
+        </div>
+        <div class="student-meta-item">
+          <span class="student-meta-label">Curso:</span>
+          <span class="student-meta-value">2º Bachillerato B</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barra de búsqueda y controles globales -->
+  <section class="controls-wrapper" aria-label="Herramientas de búsqueda y visualización">
+    <div class="controls-bar">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">&#128269;</span>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Buscar por número (ej. 14) o palabra clave (ej. bisiesto, uva, dado)..."
+          aria-label="Buscar ejercicios"
+        >
+        <button type="button" id="searchClear" class="search-clear" aria-label="Limpiar búsqueda">&#10005;</button>
+      </div>
+      <div class="global-actions">
+        <button type="button" id="btnExpandAll" class="btn-action">&#9662; Expandir todos</button>
+        <button type="button" id="btnCollapseAll" class="btn-action">&#9656; Contraer todos</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contenido principal: Índice + Tarjetas de ejercicios -->
+  <main class="main-layout">
+    <!-- Índice de navegación (lateral en PC, menú desplegable en móvil) -->
+    <aside class="sidebar-nav" aria-label="Índice de ejercicios">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Índice (20 ejercicios)</span>
+      </div>
+      <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-expanded="false">
+        <span>&#9776; Índice de ejercicios (1 - 20)</span>
+        <span id="mobileMenuArrow">&#9662;</span>
+      </button>
+      <ul class="nav-list" id="navList"></ul>
+    </aside>
+
+    <!-- Contenedor donde se renderizan dinámicamente las 20 tarjetas -->
+    <section class="exercises-container" id="exercisesContainer" aria-live="polite">
+      <div class="no-results" id="noResults">
+        No se ha encontrado ningún ejercicio que coincida con tu búsqueda.
+      </div>
+    </section>
+  </main>
+
+  <!-- Botón flotante para volver al inicio -->
+  <button type="button" class="btn-back-top" id="btnBackTop" title="Volver al principio" aria-label="Volver al principio">
+    &#8593;
+  </button>
+
+  <footer class="page-footer">
+    ESTRUCTURAS ALTERNATIVAS &middot; Paloma Collado Mora &middot; 2º Bachillerato B
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       DATOS DE LOS 20 EJERCICIOS (Enunciados originales + Códigos limpios)
+       ========================================================================== */
+    const EXERCISES = [
+      {
+        id: 1,
+        title: "Comparación de dos números",
+        statement: "Algoritmo que pida dos números e indique si el primero es mayor que el segundo o no.",
+        code: `numero1 = float(input("Introduce el primer número: "))
+numero2 = float(input("Introduce el segundo número: "))
+
+if numero1 > numero2:
+    print("El primer número es mayor que el segundo.")
+else:
+    print("El primer número no es mayor que el segundo.")`
+      },
+      {
+        id: 2,
+        title: "Número positivo, negativo o cero",
+        statement: "Algoritmo que pida un número y diga si es positivo, negativo o 0.",
+        code: `numero = float(input("Introduce un número: "))
+
+if numero > 0:
+    print("El número es positivo.")
+elif numero < 0:
+    print("El número es negativo.")
+else:
+    print("El número es 0.")`
+      },
+      {
+        id: 3,
+        title: "Número par o impar",
+        statement: "Escribe un programa que lea un número e indique si es par o impar.",
+        code: `numero = int(input("Introduce un número entero: "))
+
+if numero % 2 == 0:
+    print("El número es par.")
+else:
+    print("El número es impar.")`
+      },
+      {
+        id: 4,
+        title: "División controlada entre dos números",
+        statement: "Crea un programa que pida al usuario dos números y muestre su división si el segundo no es cero, o un mensaje de aviso en caso contrario.",
+        code: `numero1 = float(input("Introduce el primer número: "))
+numero2 = float(input("Introduce el segundo número: "))
+
+if numero2 != 0:
+    division = numero1 / numero2
+    print("El resultado de la división es:", division)
+else:
+    print("Aviso: no se puede dividir entre cero.")`
+      },
+      {
+        id: 5,
+        title: "Control de acceso (usuario y contraseña)",
+        statement: 'Escribe un programa que pida un nombre de usuario y una contraseña y si se ha introducido "pepe" y "asdasd" se indica "Has entrado al sistema", sino se da un error.',
+        code: `usuario = input("Introduce el nombre de usuario: ")
+contrasena = input("Introduce la contraseña: ")
+
+if usuario == "pepe" and contrasena == "asdasd":
+    print("Has entrado al sistema")
+else:
+    print("Error: usuario o contraseña incorrectos.")`
+      },
+      {
+        id: 6,
+        title: "Comprobación de letra mayúscula",
+        statement: "Programa que lea una cadena por teclado y compruebe si es una letra mayúscula.",
+        code: `letra = input("Introduce una letra: ")
+
+if len(letra) == 1 and letra >= "A" and letra <= "Z":
+    print("Es una letra mayúscula.")
+else:
+    print("No es una letra mayúscula.")`
+      },
+      {
+        id: 7,
+        title: "Cálculo de potencia según exponente",
+        statement: `Realiza un algoritmo que calcule la potencia, para ello pide por teclado la base y el exponente. Pueden ocurrir tres cosas:
+El exponente sea positivo, sólo tienes que imprimir la potencia.
+El exponente sea 0, el resultado es 1.
+El exponente sea negativo, el resultado es 1/potencia con el exponente positivo.`,
+        code: `base = float(input("Introduce la base: "))
+exponente = int(input("Introduce el exponente: "))
+
+if exponente > 0:
+    resultado = base ** exponente
+    print("La potencia es:", resultado)
+elif exponente == 0:
+    print("La potencia es: 1")
+else:
+    if base == 0:
+        print("Error: no se puede elevar 0 a un exponente negativo.")
+    else:
+        resultado = 1 / (base ** (-exponente))
+        print("La potencia es:", resultado)`
+      },
+      {
+        id: 8,
+        title: "Evaluación de solicitud (nota, edad y sexo)",
+        statement: "Algoritmo que pida dos números 'nota' y 'edad' y un carácter 'sexo' y muestre el mensaje 'ACEPTADA' si la nota es mayor o igual a cinco, la edad es mayor o igual a dieciocho y el sexo es 'F'. En caso de que se cumpla lo mismo, pero el sexo sea 'M', debe imprimir 'POSIBLE'. Si no se cumplen dichas condiciones se debe mostrar 'NO ACEPTADA'.",
+        code: `nota = float(input("Introduce la nota: "))
+edad = int(input("Introduce la edad: "))
+sexo = input("Introduce el sexo (F/M): ")
+
+if nota >= 5 and edad >= 18 and sexo == "F":
+    print("ACEPTADA")
+elif nota >= 5 and edad >= 18 and sexo == "M":
+    print("POSIBLE")
+else:
+    print("NO ACEPTADA")`
+      },
+      {
+        id: 9,
+        title: "Ordenación de tres números de mayor a menor",
+        statement: "Algoritmo que pida tres números y los muestre ordenados (de mayor a menor);",
+        code: `numero1 = float(input("Introduce el primer número: "))
+numero2 = float(input("Introduce el segundo número: "))
+numero3 = float(input("Introduce el tercer número: "))
+
+if numero1 >= numero2 and numero1 >= numero3:
+    mayor = numero1
+    if numero2 >= numero3:
+        medio = numero2
+        menor = numero3
+    else:
+        medio = numero3
+        menor = numero2
+elif numero2 >= numero1 and numero2 >= numero3:
+    mayor = numero2
+    if numero1 >= numero3:
+        medio = numero1
+        menor = numero3
+    else:
+        medio = numero3
+        menor = numero1
+else:
+    mayor = numero3
+    if numero1 >= numero2:
+        medio = numero1
+        menor = numero2
+    else:
+        medio = numero2
+        menor = numero1
+
+print("Ordenados de mayor a menor:", mayor, medio, menor)`
+      },
+      {
+        id: 10,
+        title: "Posición relativa de dos circunferencias",
+        statement: `Algoritmo que pida los puntos centrales x1,y1,x2,y2 y los radios r1,r2 de dos circunferencias y las clasifique en uno de estos estados:
+exteriores
+tangentes exteriores
+secantes
+tangentes interiores
+interiores
+concéntricas`,
+        code: `x1 = float(input("Introduce x1: "))
+y1 = float(input("Introduce y1: "))
+r1 = float(input("Introduce el radio de la primera circunferencia: "))
+
+x2 = float(input("Introduce x2: "))
+y2 = float(input("Introduce y2: "))
+r2 = float(input("Introduce el radio de la segunda circunferencia: "))
+
+if r1 <= 0 or r2 <= 0:
+    print("Error: los radios deben ser positivos.")
+else:
+    distancia = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+    suma_radios = r1 + r2
+    diferencia_radios = abs(r1 - r2)
+
+    if distancia == 0 and r1 == r2:
+        print("Las circunferencias son coincidentes.")
+    elif distancia == 0:
+        print("Las circunferencias son concéntricas.")
+    elif distancia > suma_radios:
+        print("Las circunferencias son exteriores.")
+    elif distancia == suma_radios:
+        print("Las circunferencias son tangentes exteriores.")
+    elif distancia > diferencia_radios:
+        print("Las circunferencias son secantes.")
+    elif distancia == diferencia_radios:
+        print("Las circunferencias son tangentes interiores.")
+    else:
+        print("Las circunferencias son interiores.")`
+      },
+      {
+        id: 11,
+        title: "Clasificación de triángulos según sus lados",
+        statement: `Programa que lea 3 datos de entrada A, B y C. Estos corresponden a las dimensiones de los lados de un triángulo. El programa debe determinar que tipo de triangulo es, teniendo en cuenta los siguiente:
+Si se cumple Pitágoras entonces es triángulo rectángulo
+Si sólo dos lados del triángulo son iguales entonces es isósceles.
+Si los 3 lados son iguales entonces es equilátero.
+Si no se cumple ninguna de las condiciones anteriores, es escaleno.`,
+        code: `a = float(input("Introduce el lado A: "))
+b = float(input("Introduce el lado B: "))
+c = float(input("Introduce el lado C: "))
+
+if a <= 0 or b <= 0 or c <= 0 or a + b <= c or a + c <= b or b + c <= a:
+    print("Los lados no forman un triángulo.")
+else:
+    if a == b and b == c:
+        print("El triángulo es equilátero.")
+    elif a == b or a == c or b == c:
+        print("El triángulo es isósceles.")
+    else:
+        mayor = a
+        if b > mayor:
+            mayor = b
+        if c > mayor:
+            mayor = c
+
+        if mayor == a:
+            if a ** 2 == b ** 2 + c ** 2:
+                print("El triángulo es rectángulo.")
+            else:
+                print("El triángulo es escaleno.")
+        elif mayor == b:
+            if b ** 2 == a ** 2 + c ** 2:
+                print("El triángulo es rectángulo.")
+            else:
+                print("El triángulo es escaleno.")
+        else:
+            if c ** 2 == a ** 2 + b ** 2:
+                print("El triángulo es rectángulo.")
+            else:
+                print("El triángulo es escaleno.")`
+      },
+      {
+        id: 12,
+        title: "Comprobación de año bisiesto",
+        statement: "Escribir un programa que lea un año indicar si es bisiesto. Nota: un año es bisiesto si es un número divisible por 4, pero no si es divisible por 100, excepto que también sea divisible por 400.",
+        code: `anio = int(input("Introduce un año: "))
+
+if anio % 400 == 0:
+    print("El año es bisiesto.")
+elif anio % 100 == 0:
+    print("El año no es bisiesto.")
+elif anio % 4 == 0:
+    print("El año es bisiesto.")
+else:
+    print("El año no es bisiesto.")`
+      },
+      {
+        id: 13,
+        title: "Validación de fecha (día, mes y año)",
+        statement: "Escribe un programa que pida una fecha (día, mes y año) y diga si es correcta.",
+        code: `dia = int(input("Introduce el día: "))
+mes = int(input("Introduce el mes: "))
+anio = int(input("Introduce el año: "))
+
+if anio < 1 or mes < 1 or mes > 12:
+    print("La fecha no es correcta.")
+else:
+    if mes == 1 or mes == 3 or mes == 5 or mes == 7 or mes == 8 or mes == 10 or mes == 12:
+        dias_mes = 31
+    elif mes == 4 or mes == 6 or mes == 9 or mes == 11:
+        dias_mes = 30
+    else:
+        if anio % 400 == 0 or (anio % 4 == 0 and anio % 100 != 0):
+            dias_mes = 29
+        else:
+            dias_mes = 28
+
+    if dia >= 1 and dia <= dias_mes:
+        print("La fecha es correcta.")
+    else:
+        print("La fecha no es correcta.")`
+      },
+      {
+        id: 14,
+        title: "Ganancia por venta de uva (asociación de vinicultores)",
+        statement: "La asociación de vinicultores tiene como política fijar un precio inicial al kilo de uva, la cual se clasifica en tipos A y B, y además en tamaños 1 y 2. Cuando se realiza la venta del producto, ésta es de un solo tipo y tamaño, se requiere determinar cuánto recibirá un productor por la uva que entrega en un embarque, considerando lo siguiente: si es de tipo A, se le cargan 20 céntimos al precio inicial cuando es de tamaño 1; y 30 céntimos si es de tamaño 2. Si es de tipo B, se rebajan 30 céntimos cuando es de tamaño 1, y 50 céntimos cuando es de tamaño 2. Realice un algoritmo para determinar la ganancia obtenida.",
+        code: `precio_inicial = float(input("Introduce el precio inicial por kilo: "))
+kilos = float(input("Introduce los kilos de uva entregados: "))
+tipo = input("Introduce el tipo de uva (A/B): ")
+tamano = int(input("Introduce el tamaño (1/2): "))
+
+if kilos < 0 or precio_inicial < 0:
+    print("Error: el precio y los kilos no pueden ser negativos.")
+elif (tipo == "A" or tipo == "B") and (tamano == 1 or tamano == 2):
+    if tipo == "A" and tamano == 1:
+        precio_final = precio_inicial + 0.20
+    elif tipo == "A" and tamano == 2:
+        precio_final = precio_inicial + 0.30
+    elif tipo == "B" and tamano == 1:
+        precio_final = precio_inicial - 0.30
+    else:
+        precio_final = precio_inicial - 0.50
+
+    ganancia = precio_final * kilos
+    print("Precio final por kilo:", precio_final, "euros")
+    print("Ganancia total:", ganancia, "euros")
+else:
+    print("Error: el tipo debe ser A o B y el tamaño 1 o 2.")`
+      },
+      {
+        id: 15,
+        title: "Coste de viaje de estudios y autobús",
+        statement: "El director de una escuela está organizando un viaje de estudios, y requiere determinar cuánto debe cobrar a cada alumno y cuánto debe pagar a la compañía de viajes por el servicio. La forma de cobrar es la siguiente: si son 100 alumnos o más, el costo por cada alumno es de 65 euros; de 50 a 99 alumnos, el costo es de 70 euros, de 30 a 49, de 95 euros, y si son menos de 30, el costo de la renta del autobús es de 4000 euros, sin importar el número de alumnos. Realice un algoritmo que permita determinar el pago a la compañía de autobuses y lo que debe pagar cada alumno por el viaje.",
+        code: `alumnos = int(input("Introduce el número de alumnos: "))
+
+if alumnos <= 0:
+    print("El número de alumnos debe ser mayor que cero.")
+else:
+    if alumnos >= 100:
+        precio_alumno = 65
+        pago_compania = alumnos * precio_alumno
+    elif alumnos >= 50:
+        precio_alumno = 70
+        pago_compania = alumnos * precio_alumno
+    elif alumnos >= 30:
+        precio_alumno = 95
+        pago_compania = alumnos * precio_alumno
+    else:
+        pago_compania = 4000
+        precio_alumno = pago_compania / alumnos
+
+    print("Pago a la compañía de autobuses:", pago_compania, "euros")
+    print("Cada alumno debe pagar:", precio_alumno, "euros")`
+      },
+      {
+        id: 16,
+        title: "Tarificación de llamadas telefónicas por tramos",
+        statement: "La política de cobro de una compañía telefónica es: cuando se realiza una llamada, el cobro es por el tiempo que ésta dura, de tal forma que los primeros cinco minutos cuestan 1 euro, los siguientes tres, 80 céntimos, los siguientes dos minutos, 70 céntimos, y a partir del décimo minuto, 50 céntimos. Además, se carga un impuesto de 3% cuando es domingo, y si es otro día, en turno de mañana, 15%, y en turno de tarde, 10%. Realice un algoritmo para determinar cuánto debe pagar por cada concepto una persona que realiza una llamada.",
+        code: `# Se considera que cada minuto de cada tramo tiene el precio indicado.
+
+minutos = float(input("Introduce la duración de la llamada en minutos: "))
+dia = input("¿La llamada se realiza en domingo? (S/N): ")
+
+if minutos <= 0:
+    print("La duración debe ser mayor que cero.")
+else:
+    if minutos <= 5:
+        coste = minutos * 1.00
+    elif minutos <= 8:
+        coste = 5 * 1.00 + (minutos - 5) * 0.80
+    elif minutos <= 10:
+        coste = 5 * 1.00 + 3 * 0.80 + (minutos - 8) * 0.70
+    else:
+        coste = 5 * 1.00 + 3 * 0.80 + 2 * 0.70 + (minutos - 10) * 0.50
+
+    if dia == "S" or dia == "s":
+        porcentaje = 0.03
+    else:
+        turno = input("Introduce el turno (M para mañana, T para tarde): ")
+        if turno == "M" or turno == "m":
+            porcentaje = 0.15
+        else:
+            porcentaje = 0.10
+
+    impuesto = coste * porcentaje
+    total = coste + impuesto
+
+    print("Coste de la llamada:", round(coste, 2), "euros")
+    print("Impuesto:", round(impuesto, 2), "euros")
+    print("Total a pagar:", round(total, 2), "euros")`
+      },
+      {
+        id: 17,
+        title: "Cara opuesta de un dado en letras",
+        statement: `Realiza un programa que pida por teclado el resultado (dato entero) obtenido al lanzar un dado de seis caras y muestre por pantalla el número en letras (dato cadena) de la cara opuesta al resultado obtenido.
+Nota 1: En las caras opuestas de un dado de seis caras están los números: 1-6, 2-5 y 3-4.
+Nota 2: Si el número del dado introducido es menor que 1 o mayor que 6, se mostrará el mensaje: "ERROR: número incorrecto.".
+Ejemplo:
+Introduzca número del dado: 5
+En la cara opuesta está el "dos".`,
+        code: `numero = int(input("Introduce el número del dado (1-6): "))
+
+if numero == 1:
+    opuesto = "seis"
+elif numero == 2:
+    opuesto = "cinco"
+elif numero == 3:
+    opuesto = "cuatro"
+elif numero == 4:
+    opuesto = "tres"
+elif numero == 5:
+    opuesto = "dos"
+elif numero == 6:
+    opuesto = "uno"
+else:
+    opuesto = ""
+
+if opuesto == "":
+    print("ERROR: número incorrecto.")
+else:
+    print('En la cara opuesta está el "' + opuesto + '".')`
+      },
+      {
+        id: 18,
+        title: "Día de la semana según número (1-7)",
+        statement: "Realiza un programa que pida el día de la semana (del 1 al 7) y escriba el día correspondiente. Si introducimos otro número nos da un error.",
+        code: `dia = int(input("Introduce un número del 1 al 7: "))
+
+if dia == 1:
+    print("Lunes")
+elif dia == 2:
+    print("Martes")
+elif dia == 3:
+    print("Miércoles")
+elif dia == 4:
+    print("Jueves")
+elif dia == 5:
+    print("Viernes")
+elif dia == 6:
+    print("Sábado")
+elif dia == 7:
+    print("Domingo")
+else:
+    print("Error: número incorrecto.")`
+      },
+      {
+        id: 19,
+        title: "Número de días de cada mes",
+        statement: "Escribe un programa que pida un número entero entre uno y doce e imprima el número de días que tiene el mes correspondiente.",
+        code: `mes = int(input("Introduce el número del mes (1-12): "))
+
+if mes == 1 or mes == 3 or mes == 5 or mes == 7 or mes == 8 or mes == 10 or mes == 12:
+    print("El mes tiene 31 días.")
+elif mes == 4 or mes == 6 or mes == 9 or mes == 11:
+    print("El mes tiene 30 días.")
+elif mes == 2:
+    print("Febrero tiene 28 días, o 29 si el año es bisiesto.")
+else:
+    print("Error: el mes debe estar entre 1 y 12.")`
+      },
+      {
+        id: 20,
+        title: "Transporte internacional de paquetes por zona y peso",
+        statement: "Una compañía de transporte internacional tiene servicio en algunos países de América del Norte, América Central, América del Sur, Europa y Asia. El costo por el servicio de transporte se basa en el peso del paquete y la zona a la que va dirigido. Lo anterior se muestra en la tabla:",
+        tableHtml: `
+          <div class="statement-table-wrap">
+            <table class="statement-table">
+              <thead>
+                <tr>
+                  <th>Zona</th>
+                  <th>Ubicación</th>
+                  <th>Costo/gramo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>América del Norte</td><td>24.00 euros</td></tr>
+                <tr><td>2</td><td>América Central</td><td>20.00 euros</td></tr>
+                <tr><td>3</td><td>América del Sur</td><td>21.00 euros</td></tr>
+                <tr><td>4</td><td>Europa</td><td>10.00 euros</td></tr>
+                <tr><td>5</td><td>Asia</td><td>18.00 euros</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="statement-text" style="margin-bottom: 1.2rem;">Parte de su política implica que los paquetes con un peso superior a 5 kg no son transportados, esto por cuestiones de logística y de seguridad. Realice un algoritmo para determinar el cobro por la entrega de un paquete o, en su caso, el rechazo de la entrega.</p>
+        `,
+        code: `# Se utilizan las tarifas de la tabla: euros por gramo.
+
+peso = float(input("Introduce el peso del paquete en kilogramos: "))
+zona = int(input("Introduce la zona (1-5): "))
+
+if peso <= 0:
+    print("El peso debe ser mayor que cero.")
+elif peso > 5:
+    print("Entrega rechazada: los paquetes de más de 5 kg no se transportan.")
+elif zona < 1 or zona > 5:
+    print("Error: la zona debe estar entre 1 y 5.")
+else:
+    gramos = peso * 1000
+
+    if zona == 1:
+        coste_gramo = 24
+        destino = "América del Norte"
+    elif zona == 2:
+        coste_gramo = 20
+        destino = "América Central"
+    elif zona == 3:
+        coste_gramo = 21
+        destino = "América del Sur"
+    elif zona == 4:
+        coste_gramo = 10
+        destino = "Europa"
+    else:
+        coste_gramo = 18
+        destino = "Asia"
+
+    coste_total = gramos * coste_gramo
+    print("Destino:", destino)
+    print("Coste del envío:", coste_total, "euros")`
+      }
+    ];
+
+    /* ==========================================================================
+       RESALTADO DE SINTAXIS PYTHON SEGURO (Sin alterar la indentación ni el texto)
+       ========================================================================== */
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function highlightPython(rawCode) {
+      const keywords = new Set([
+        "if", "elif", "else", "and", "or", "not", "True", "False", "None",
+        "for", "while", "def", "return", "in", "is"
+      ]);
+      const builtins = new Set([
+        "print", "input", "float", "int", "str", "len", "abs", "round"
+      ]);
+
+      // Tokenizador simple línea por línea para respetar comentarios y cadenas exactas
+      const lines = rawCode.split("\n");
+      const highlightedLines = lines.map((line) => {
+        let result = "";
+        let i = 0;
+
+        while (i < line.length) {
+          const ch = line[i];
+
+          // Comentarios desde # hasta el final de la línea
+          if (ch === "#") {
+            result += '<span class="py-com">' + escapeHtml(line.slice(i)) + "</span>";
+            break;
+          }
+
+          // Cadenas con comillas simples o dobles
+          if (ch === '"' || ch === "'") {
+            const quote = ch;
+            let j = i + 1;
+            while (j < line.length) {
+              if (line[j] === "\\") {
+                j += 2;
+                continue;
+              }
+              if (line[j] === quote) {
+                j++;
+                break;
+              }
+              j++;
+            }
+            result += '<span class="py-str">' + escapeHtml(line.slice(i, j)) + "</span>";
+            i = j;
+            continue;
+          }
+
+          // Identificadores y palabras reservadas
+          if (/[A-Za-z_]/.test(ch)) {
+            let j = i + 1;
+            while (j < line.length && /[A-Za-z0-9_]/.test(line[j])) {
+              j++;
+            }
+            const word = line.slice(i, j);
+            if (keywords.has(word)) {
+              result += '<span class="py-kw">' + escapeHtml(word) + "</span>";
+            } else if (builtins.has(word)) {
+              result += '<span class="py-fn">' + escapeHtml(word) + "</span>";
+            } else {
+              result += escapeHtml(word);
+            }
+            i = j;
+            continue;
+          }
+
+          // Números
+          if (/[0-9]/.test(ch)) {
+            let j = i + 1;
+            while (j < line.length && /[0-9.]/.test(line[j])) {
+              j++;
+            }
+            result += '<span class="py-num">' + escapeHtml(line.slice(i, j)) + "</span>";
+            i = j;
+            continue;
+          }
+
+          // Resto de caracteres (espacios, tabulaciones, operadores)
+          result += escapeHtml(ch);
+          i++;
+        }
+
+        return result;
+      });
+
+      return highlightedLines.join("\n");
+    }
+
+    /* ==========================================================================
+       ESTADO DE LA APLICACIÓN Y RENDERIZADO
+       ========================================================================== */
+    const STORAGE_KEY = "estructuras_alternativas_consultados_v1";
+    let consultedSet = new Set();
+    let selectedExerciseId = 1;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (Array.isArray(saved)) {
+        consultedSet = new Set(saved);
+      }
+    } catch (e) {
+      consultedSet = new Set();
+    }
+
+    const navListEl = document.getElementById("navList");
+    const exercisesContainerEl = document.getElementById("exercisesContainer");
+    const noResultsEl = document.getElementById("noResults");
+    const searchInputEl = document.getElementById("searchInput");
+    const searchClearEl = document.getElementById("searchClear");
+    const consultedCountEl = document.getElementById("consultedCount");
+    const consultedPercentEl = document.getElementById("consultedPercent");
+    const progressFillEl = document.getElementById("progressFill");
+    const mobileMenuToggleEl = document.getElementById("mobileMenuToggle");
+    const mobileMenuArrowEl = document.getElementById("mobileMenuArrow");
+
+    function saveConsultedState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(consultedSet)));
+      } catch (e) {
+        // Ignorar si el almacenamiento local está restringido
+      }
+    }
+
+    function updateProgressUI() {
+      const count = consultedSet.size;
+      const total = EXERCISES.length;
+      const percent = Math.round((count / total) * 100);
+
+      consultedCountEl.textContent = count;
+      consultedPercentEl.textContent = percent + "%";
+      progressFillEl.style.width = percent + "%";
+
+      EXERCISES.forEach((ex) => {
+        const isConsulted = consultedSet.has(ex.id);
+        const card = document.getElementById("ejercicio-" + ex.id);
+        const navLink = document.getElementById("nav-link-" + ex.id);
+        const tag = card ? card.querySelector(".consulted-tag") : null;
+
+        if (card) {
+          card.classList.toggle("consulted", isConsulted);
+        }
+        if (navLink) {
+          navLink.classList.toggle("consulted", isConsulted);
+        }
+        if (tag) {
+          tag.textContent = isConsulted ? "Consultado" : "Pendiente";
+        }
+      });
+    }
+
+    function markAsConsulted(id) {
+      if (!consultedSet.has(id)) {
+        consultedSet.add(id);
+        saveConsultedState();
+        updateProgressUI();
+      }
+    }
+
+    function setSelectedExercise(id) {
+      selectedExerciseId = id;
+      document.querySelectorAll(".exercise-card").forEach((card) => {
+        card.classList.toggle("selected", Number(card.dataset.id) === id);
+      });
+      document.querySelectorAll(".nav-link").forEach((link) => {
+        link.classList.toggle("active", Number(link.dataset.id) === id);
+      });
+    }
+
+    function renderAll() {
+      const navFragment = document.createDocumentFragment();
+      const cardsFragment = document.createDocumentFragment();
+
+      EXERCISES.forEach((ex) => {
+        // 1. Elemento del índice
+        const li = document.createElement("li");
+        li.className = "nav-item";
+
+        const a = document.createElement("a");
+        a.href = "#ejercicio-" + ex.id;
+        a.id = "nav-link-" + ex.id;
+        a.className = "nav-link" + (ex.id === selectedExerciseId ? " active" : "");
+        a.dataset.id = ex.id;
+        a.innerHTML = `
+          <span class="nav-link-text"><strong>${ex.id}.</strong> ${escapeHtml(ex.title)}</span>
+          <span class="nav-status-dot" title="Estado de consulta"></span>
+        `;
+        a.addEventListener("click", () => {
+          setSelectedExercise(ex.id);
+          markAsConsulted(ex.id);
+          // En móvil, cerrar el menú tras elegir ejercicio
+          if (window.innerWidth <= 900) {
+            navListEl.classList.remove("open");
+            mobileMenuToggleEl.setAttribute("aria-expanded", "false");
+            mobileMenuArrowEl.innerHTML = "&#9662;";
+          }
+        });
+
+        li.appendChild(a);
+        navFragment.appendChild(li);
+
+        // 2. Tarjeta del ejercicio
+        const article = document.createElement("article");
+        article.className = "exercise-card" + (ex.id === selectedExerciseId ? " selected" : "");
+        article.id = "ejercicio-" + ex.id;
+        article.dataset.id = ex.id;
+
+        const extraTable = ex.tableHtml ? ex.tableHtml : "";
+        const statementMargin = ex.tableHtml ? 'style="margin-bottom: 0.4rem;"' : "";
+
+        article.innerHTML = `
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="exercise-badge">EJERCICIO ${ex.id}</span>
+              <h2 class="exercise-title">${escapeHtml(ex.title)}</h2>
+            </div>
+            <span class="consulted-tag">Pendiente</span>
+          </div>
+          <div class="card-body">
+            <span class="statement-label">Enunciado</span>
+            <p class="statement-text" ${statementMargin}>${escapeHtml(ex.statement)}</p>
+            ${extraTable}
+            <div class="code-controls">
+              <button type="button" class="btn-toggle-code" data-id="${ex.id}" aria-expanded="true">
+                &#9662; Ocultar código Python
+              </button>
+              <button type="button" class="btn-copy-code" data-id="${ex.id}">
+                &#128203; Copiar código
+              </button>
+            </div>
+            <div class="code-wrapper" id="code-wrapper-${ex.id}">
+              <div class="code-topbar">
+                <div class="code-dots" aria-hidden="true">
+                  <span class="code-dot"></span>
+                  <span class="code-dot"></span>
+                  <span class="code-dot"></span>
+                </div>
+                <span class="code-lang-label">ejercicio_${ex.id}.py</span>
+              </div>
+              <pre class="code-block"><code>${highlightPython(ex.code)}</code></pre>
+            </div>
+          </div>
+        `;
+
+        // Seleccionar y marcar como consultado al interactuar con la tarjeta
+        article.addEventListener("click", () => {
+          setSelectedExercise(ex.id);
+          markAsConsulted(ex.id);
+        });
+
+        cardsFragment.appendChild(article);
+      });
+
+      navListEl.appendChild(navFragment);
+      exercisesContainerEl.appendChild(cardsFragment);
+      updateProgressUI();
+    }
+
+    /* ==========================================================================
+       EVENTOS DE INTERACCIÓN (Copiar, Desplegar/Ocultar, Buscar, Menú Móvil)
+       ========================================================================== */
+    function copyTextFallback(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand("copy");
+      } catch (err) {
+        // Fallback silencioso
+      }
+      document.body.removeChild(textarea);
+    }
+
+    exercisesContainerEl.addEventListener("click", (event) => {
+      const toggleBtn = event.target.closest(".btn-toggle-code");
+      if (toggleBtn) {
+        const id = Number(toggleBtn.dataset.id);
+        const wrapper = document.getElementById("code-wrapper-" + id);
+        const isCollapsed = wrapper.classList.toggle("collapsed");
+        toggleBtn.setAttribute("aria-expanded", String(!isCollapsed));
+        toggleBtn.innerHTML = isCollapsed
+          ? "&#9656; Mostrar código Python"
+          : "&#9662; Ocultar código Python";
+        markAsConsulted(id);
+        return;
+      }
+
+      const copyBtn = event.target.closest(".btn-copy-code");
+      if (copyBtn) {
+        const id = Number(copyBtn.dataset.id);
+        const exercise = EXERCISES.find((item) => item.id === id);
+        if (!exercise) return;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(exercise.code).catch(() => copyTextFallback(exercise.code));
+        } else {
+          copyTextFallback(exercise.code);
+        }
+
+        markAsConsulted(id);
+        const originalHtml = copyBtn.innerHTML;
+        copyBtn.classList.add("copied");
+        copyBtn.innerHTML = "&#10003; ¡Copiado!";
+        setTimeout(() => {
+          copyBtn.classList.remove("copied");
+          copyBtn.innerHTML = originalHtml;
+        }, 1800);
+      }
+    });
+
+    // Expandir / Contraer todos los bloques de código
+    document.getElementById("btnExpandAll").addEventListener("click", () => {
+      EXERCISES.forEach((ex) => {
+        const wrapper = document.getElementById("code-wrapper-" + ex.id);
+        const btn = document.querySelector(`.btn-toggle-code[data-id="${ex.id}"]`);
+        if (wrapper && btn) {
+          wrapper.classList.remove("collapsed");
+          btn.setAttribute("aria-expanded", "true");
+          btn.innerHTML = "&#9662; Ocultar código Python";
+        }
+      });
+    });
+
+    document.getElementById("btnCollapseAll").addEventListener("click", () => {
+      EXERCISES.forEach((ex) => {
+        const wrapper = document.getElementById("code-wrapper-" + ex.id);
+        const btn = document.querySelector(`.btn-toggle-code[data-id="${ex.id}"]`);
+        if (wrapper && btn) {
+          wrapper.classList.add("collapsed");
+          btn.setAttribute("aria-expanded", "false");
+          btn.innerHTML = "&#9656; Mostrar código Python";
+        }
+      });
+    });
+
+    // Buscador por número o contenido
+    function filterExercises() {
+      const rawQuery = searchInputEl.value.trim().toLowerCase();
+      searchClearEl.classList.toggle("visible", rawQuery.length > 0);
+
+      let visibleCount = 0;
+
+      EXERCISES.forEach((ex) => {
+        const card = document.getElementById("ejercicio-" + ex.id);
+        const navItem = document.getElementById("nav-link-" + ex.id).parentElement;
+        const searchableText = `${ex.id} ejercicio ${ex.id} ${ex.title} ${ex.statement} ${ex.code}`.toLowerCase();
+
+        // Coincidencia exacta si se escribe solo un número
+        const isNumericQuery = /^\d+$/.test(rawQuery);
+        const matches = isNumericQuery
+          ? String(ex.id) === rawQuery || String(ex.id).includes(rawQuery)
+          : searchableText.includes(rawQuery);
+
+        card.style.display = matches ? "" : "none";
+        navItem.style.display = matches ? "" : "none";
+        if (matches) visibleCount++;
+      });
+
+      noResultsEl.style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    searchInputEl.addEventListener("input", filterExercises);
+    searchClearEl.addEventListener("click", () => {
+      searchInputEl.value = "";
+      filterExercises();
+      searchInputEl.focus();
+    });
+
+    // Menú desplegable en móvil
+    mobileMenuToggleEl.addEventListener("click", () => {
+      const isOpen = navListEl.classList.toggle("open");
+      mobileMenuToggleEl.setAttribute("aria-expanded", String(isOpen));
+      mobileMenuArrowEl.innerHTML = isOpen ? "&#9652;" : "&#9662;";
+    });
+
+    // Reiniciar progreso
+    document.getElementById("btnResetProgress").addEventListener("click", () => {
+      consultedSet.clear();
+      saveConsultedState();
+      updateProgressUI();
+    });
+
+    // Botón volver arriba
+    const btnBackTopEl = document.getElementById("btnBackTop");
+    window.addEventListener("scroll", () => {
+      btnBackTopEl.classList.toggle("visible", window.scrollY > 360);
+    }, { passive: true });
+
+    btnBackTopEl.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Observador para actualizar el ejercicio activo al desplazarse
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = Number(entry.target.dataset.id);
+              setSelectedExercise(id);
+            }
+          });
+        },
+        { rootMargin: "-20% 0px -65% 0px", threshold: 0.05 }
+      );
+
+      renderAll();
+      document.querySelectorAll(".exercise-card").forEach((card) => observer.observe(card));
+    } else {
+      renderAll();
+    }
+  </script>
+</body>
+</html>
